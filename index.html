@@ -306,6 +306,8 @@ body:not([data-view="specimen"]) #specView{display:none}
       <hr>
       <button class="tbtn" id="bMirrorX" aria-pressed="false" title="左右對稱繪製"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M9 7L4 12l5 5z" fill="currentColor"/><path d="M15 7l5 5-5 5z"/></svg><span class="lb">左右對稱</span></button>
       <button class="tbtn" id="bMirrorY" aria-pressed="false" title="上下對稱繪製"><svg viewBox="0 0 24 24"><path d="M3 12h18"/><path d="M7 9l5-5 5 5z" fill="currentColor"/><path d="M7 15l5 5 5-5z"/></svg><span class="lb">上下對稱</span></button>
+      <hr>
+      <button class="tbtn" id="bClear" title="清空畫布（可用 ⌘Z 復原）"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v5M14 11v5"/></svg><span class="lb">清空畫布</span></button>
     </nav>
 
     <div class="stagewrap">
@@ -366,7 +368,6 @@ body:not([data-view="specimen"]) #specView{display:none}
           <label class="chk"><input type="checkbox" id="showCells" checked>像素底稿</label>
         </div>
         <div class="row"><label class="chk"><input type="checkbox" id="svgBg">儲存時包含底色</label></div>
-        <div class="row" style="margin-top:14px"><button class="btn sm danger" id="bClear">清空畫布</button></div>
       </section>
 
       <details class="sec" id="guideSec">
@@ -705,9 +706,10 @@ function draw(){
 
   if(S.tool==='select' && !S.cornerMode && !S.diagMode && (S.marq||S.sel)){
     const r=S.marq?normRect(S.marq):S.sel;
-    ctx.globalAlpha=.10; ctx.fillStyle=accent; ctx.fillRect(r.x,r.y,r.w,r.h); ctx.globalAlpha=1;
+    ctx.globalAlpha=.08; ctx.fillStyle='#000'; ctx.fillRect(r.x,r.y,r.w,r.h); ctx.globalAlpha=1;
     ctx.save();
-    ctx.setLineDash([4/cell,3/cell]); ctx.lineWidth=1.5/cell; ctx.strokeStyle=accent;
+    ctx.lineWidth=2/cell; ctx.strokeStyle='#FFFFFF'; ctx.strokeRect(r.x,r.y,r.w,r.h);
+    ctx.setLineDash([4/cell,3/cell]); ctx.lineWidth=1.5/cell; ctx.strokeStyle='#1A1A1A';
     ctx.strokeRect(r.x,r.y,r.w,r.h);
     ctx.restore();
   }
@@ -1240,7 +1242,7 @@ function setDiagDefault(v){
 $('#bMirrorX').onclick=e=>{ S.mirrorX=!S.mirrorX; e.currentTarget.setAttribute('aria-pressed',String(S.mirrorX)); };
 $('#bMirrorY').onclick=e=>{ S.mirrorY=!S.mirrorY; e.currentTarget.setAttribute('aria-pressed',String(S.mirrorY)); };
 $('#bUndo').onclick=undo; $('#bRedo').onclick=redo;
-$('#bClear').onclick=()=>{ pushUndo(); S.grid.fill(0); S.overrides.clear(); S.diagLinks.clear(); S.selected=null; S.sel=null; S.marq=null; rebuild(); draw(); };
+$('#bClear').onclick=()=>{ pushUndo(); S.grid.fill(0); S.overrides.clear(); S.diagLinks.clear(); S.selected=null; S.sel=null; S.marq=null; renderSel(); rebuild(); draw(); toast('已清空畫布，⌘Z 可以復原'); };
 
 const rad=$('#rad');
 function syncRad(){
