@@ -488,35 +488,23 @@ S.grid = newGrid(S.W,S.H);
    1-cell outline, isolated holes (which round into white dots) and diagonal joins. */
 function seed(){
   const ART=[
-    '..........###########.........',
-    '.....#####..........####......',
-    '....##.................###....',
-    '...##....................##...',
-    '..#......##........#.......#..',
-    '..#......###......######....#.',
-    '.#......##.##.....###.###...#.',
-    '#.......###.#.....#...#.#....#',
-    '#.......##.##.....###.#.##...#',
-    '#........####.....#.#.####...#',
-    '#.................###.#.#....#',
-    '#..................##.###....#',
-    '.#....#####........#####.....#',
-    '.#...#...#...................#',
-    '.#.......#...........###....##',
-    '..#.......#...........#.....#.',
-    '..##......###.........#.....#.',
-    '...#.........##########.....#.',
-    '....#.......................#.',
-    '....###...................##..',
-    '.......#######........#####...',
-    '..............#########.......',
+    '.###.###.#####.###...###....###..##.',
+    '..#...#...#..#..#.....#....#...#..#.',
+    '..#...#...#.....#.....#....#...#..#.',
+    '..#####...###...#.....#....#...#..#.',
+    '..#...#...#.....#.....#....#...#..#.',
+    '..#...#...#.....#.....#....#...#..#.',
+    '..#...#...#...#.#...#.#...#....#....',
+    '.###.###.#####.#####.#####..###...#.',
   ];
-  const OX=19, OY=5;
+  const OX=0, OY=13;
   ART.forEach((row,y)=>[...row].forEach((c,x)=>{
     if(c!=='#') return;
     const gx=OX+x, gy=OY+y;
     if(gx>=0&&gy>=0&&gx<S.W&&gy<S.H) S.grid[gy*S.W+gx]=1;
   }));
+  // each letter's foot touches the next letter only at a corner: keep those apart
+  for(const [x,y] of [[15,7],[21,7],[27,6]]) S.diagLinks.set(dkey(OX+x,OY+y), false);
 }
 
 /* ============ geometry: contour tracing + corner rounding ============ */
@@ -1340,7 +1328,7 @@ try{
   const raw=localStorage.getItem(LS_KEY);
   if(raw) restored=deserialize(JSON.parse(raw));
 }catch(_){}
-/* no saved session: start on an empty 36 × 36 canvas (seed() keeps the old example face, unused) */
+if(!restored) seed();   /* no saved session: open on the HELLO! sample */
 syncHist(); rebuild(); syncModes(); layout();
 window.addEventListener('resize',layout);
 })();
